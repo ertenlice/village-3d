@@ -99,11 +99,51 @@ function buildMosqueInterior(b){const g=group(scene,b.x,0,b.z);g.visible=false;r
  // hanging chandelier and lanterns
  cyl(g,0,5.6,0,.08,1.2,M.gold,10);for(let i=0;i<8;i++){const a=i*Math.PI/4;const x=Math.cos(a)*2.1,z=Math.sin(a)*2.1;cyl(g,x,4.95,z,.12,.45,M.gold,10);mesh(g,new THREE.SphereGeometry(.18,10,8),M.gold,x,4.65,z)}
  return g}
-function buildShopInterior(b){const g=group(scene,b.x,0,b.z);g.visible=false;roomShell(g,10,9);cube(g,0,.65,-2.8,8,1.3,.8,M.wood);cube(g,0,1.35,-2.8,8,.12,.9,M.wood2);for(let x of [-3.7,-1.8,0,1.8,3.7]){cube(g,x,2.3,-4.1,.9,2.2,.5,M.wood);for(let y=1.65;y<3.3;y+=.65)cube(g,x,y,-3.8,.82,.08,.55,M.gold);for(let j=0;j<3;j++)mesh(g,new THREE.SphereGeometry(.18,10,8),[M.tile2,M.green,M.gold][j],x-.25+j*.25,2.05,-3.45)}
+function buildShopInterior(b){const g=group(scene,b.x,0,b.z);g.visible=false;roomShell(g,10,9);cube(g,0,.65,-2.8,8,1.3,.8,M.wood);cube(g,0,1.35,-2.8,8,.12,.9,M.wood2);for(let x of [-3.7,-1.8,0,1.8,3.7]){cube(g,x,2.3,-4.1,.9,2.2,.5,M.wood);for(let y=1.65;y<3.3;y+=.65)cube(g,x,y,-3.8,.82,.08,.55,M.gold);for(let j=0;j<3;j++)mesh(g,new THREE.SphereGeometry(.18,10,8),[M.tile2,M.leaf2,M.gold][j],x-.25+j*.25,2.05,-3.45)}
  cube(g,0,.6,2.2,5,1.2,.8,M.wood);cube(g,0,1.25,2.2,5,.12,.9,M.wood2);return g}
 function buildOfficeInterior(b){const g=group(scene,b.x,0,b.z);g.visible=false;roomShell(g,10,9);cube(g,0,.75,-2.5,4,1.5,1.2,M.wood);cube(g,0,1.55,-2.5,4,.14,1.3,M.wood2);cube(g,-2,.45,1.5,1.3,.9,.7,M.wood);cube(g,2,.45,1.5,1.3,.9,.7,M.wood);cube(g,0,2.4,-4.25,3,1.4,.12,M.white);return g}
 for(const b of buildings){b.interior=b.kind==='mosque'?buildMosqueInterior(b):b.kind==='shop'||b.kind==='pharmacy'||b.kind==='tea'?buildShopInterior(b):b.kind==='office'?buildOfficeInterior(b):buildHomeInterior(b)}
-// First-person controller, collision and door interactions.
+
+// Living village: stylized low-poly residents, cats, dogs and chickens.
+const residents=[],animals=[];
+const skinTones=[0xc68f68,0xe0b28b,0x986748,0xe9c5a0];
+const coats=[0x4c5b52,0x8c5140,0x334a60,0xb79a70,0x6d6c61,0xeee4d1];
+function villager(x,z,index){
+ const g=group(scene,x,0,z),skin=mat(skinTones[index%skinTones.length]),coat=mat(coats[index%coats.length]),trousers=mat(index%2?0x343b3c:0x555044),scarf=mat(index%3?0x8e4737:0x536d58);
+ // torso, head, legs, arms and traditional cap
+ cube(g,0,1.05,0,.58,.82,.34,coat);
+ mesh(g,sphereGeo,skin,0,1.72,0,.23,.27,.23);
+ mesh(g,sphereGeo,scarf,0,1.98,0,.25,.12,.25);
+ const legs=[];
+ for(const side of [-1,1]){const leg=cube(g,side*.16,.48,0,.19,.68,.22,trousers);legs.push(leg);cube(g,side*.16,.12,.08,.23,.16,.38,M.wood)}
+ const arms=[];
+ for(const side of [-1,1])arms.push(cube(g,side*.39,1.12,0,.16,.64,.18,coat));
+ g.userData={legs,arms,phase:Math.random()*6.28};
+ const route=[[x,z],[x+5,z+3],[x+10,z-2],[x+4,z-7],[x,z]];
+ residents.push({g,route,index:0,speed:.55+Math.random()*.25,phase:Math.random()*6.28});
+ return g;
+}
+[[-10,-2],[9,-4],[20,-22],[-25,3],[35,-24],[4,12],[-40,-15],[47,7],[-5,-34],[24,18]].forEach((p,i)=>villager(p[0],p[1],i));
+function animal(type,x,z){
+ const g=group(scene,x,0,z),fur=mat(type==='cat'?0x77716a:type==='dog'?0x9b7955:0xe6d9b8),dark=mat(0x302a25);
+ if(type==='chicken'){mesh(g,sphereGeo,fur,0,.35,0,.25,.32,.38);mesh(g,sphereGeo,mat(0xb34a32),0,.55,-.25,.13,.13,.14);for(let s of [-1,1])cube(g,s*.1,.08,0,.045,.18,.045,M.gold)}
+ else{cube(g,0,.4,0,.65,.38,.32,fur);mesh(g,sphereGeo,fur,0,.66,-.28,.22,.2,.22);for(let s of [-1,1])cube(g,s*.13,.18,.02,.1,.35,.12,fur);cube(g,0,.58,-.52,.1,.1,.12,dark);if(type==='cat'){for(let s of [-1,1])mesh(g,new THREE.ConeGeometry(.1,.24,5),fur,s*.13,.88,-.3)}else{const tail=cube(g,0,.7,.38,.1,.45,.1,fur);tail.rotation.x=-.8}}
+ animals.push({g,type,origin:new THREE.Vector3(x,0,z),phase:Math.random()*6.28,speed:type==='chicken'?.35:.5});
+}
+animal('dog',-4,-12);animal('cat',17,-6);animal('chicken',-14,-26);animal('chicken',-12,-28);animal('dog',32,12);animal('cat',-29,-8);
+function updateLife(dt,time){
+ for(const n of residents){const target=n.route[n.index],dx=target[0]-n.g.position.x,dz=target[1]-n.g.position.z,dist=Math.hypot(dx,dz);if(dist<.65)n.index=(n.index+1)%n.route.length;else{n.g.position.x+=dx/dist*n.speed*dt;n.g.position.z+=dz/dist*n.speed*dt;n.g.rotation.y=Math.atan2(dx,dz);const swing=Math.sin(time*7+n.phase)*.42;n.g.userData.legs[0].rotation.x=swing;n.g.userData.legs[1].rotation.x=-swing;n.g.userData.arms[0].rotation.x=-swing*.6;n.g.userData.arms[1].rotation.x=swing*.6}n.g.position.y=.025+Math.abs(Math.sin(time*7+n.phase))*.025}
+ for(const a of animals){const t=time*a.speed+a.phase;a.g.position.x=a.origin.x+Math.sin(t)*1.8;a.g.position.z=a.origin.z+Math.cos(t*.7)*1.4;a.g.rotation.y=Math.atan2(Math.cos(t)*1.8,-Math.sin(t*.7)*.98);if(a.type==='chicken')a.g.position.y=.02+Math.abs(Math.sin(time*8+a.phase))*.035}
+ // Smooth daylight progression: warm dawn, bright midday, blue dusk and night.
+ const cycle=(time*.008)%(Math.PI*2),sunHeight=Math.sin(cycle);
+ sun.position.set(Math.cos(cycle)*90,Math.max(-8,sunHeight*115),35);
+ const daylight=THREE.MathUtils.clamp((sunHeight+.16)/.65,0,1);
+ sun.intensity=.12+daylight*2.7;
+ scene.background.setRGB(.035+daylight*.57,.055+daylight*.68,.12+daylight*.68);
+ scene.fog.color.copy(scene.background);
+ scene.fog.near=daylight>0.15?95:35;scene.fog.far=daylight>0.15?330:190;
+}
+\n// First-person controller, collision and door interactions.
 const player={x:0,z:16},keys={};let yaw=0,pitch=0,vy=0,onGround=true,locked=false,paused=false;
 camera.position.set(0,1.72,16);
 function toast(t){const el=$('#toast');el.textContent=t;el.style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.opacity=0,2500)}
@@ -112,7 +152,7 @@ function collides(x,z){if(inside)return Math.abs(x)>4.55||Math.abs(z)>4.05;retur
 function enter(b){inside=true;currentBuilding=b;activeInterior=b.interior;b.group.visible=false;activeInterior.visible=true;solids.length=0;player.x=b.x;player.z=b.z;camera.position.set(b.x,1.72,b.z+2.7);yaw=0;pitch=0;$('#place').textContent=b.name.toUpperCase();$('#hint').textContent='E : SORTIR DU BÂTIMENT';toast('Vous entrez dans : '+b.name)}
 function leave(){activeInterior.visible=false;currentBuilding.group.visible=true;inside=false;solids.length=0;for(const b of buildings)collision(b.x,b.z,b.w*.53,b.d*.53);player.x=currentBuilding.x;player.z=currentBuilding.z+currentBuilding.d/2+3.5;camera.position.set(player.x,1.72,player.z);yaw=Math.PI;$('#hint').textContent='CLIQUEZ POUR PRENDRE LE CONTRÔLE';toast('Vous êtes de retour dans le village.')}
 function interact(){if(inside){leave();return}const b=nearBuilding();if(b)enter(b);else toast('Approchez-vous d’une porte pour entrer.')}
-function observe(){toast(inside?(currentBuilding.kind==='mosque'?'Salle de prière : tapis, mihrab et minbar.':'Prenez le temps de visiter cette pièce.'):'Explorez les ruelles, la place et les chemins du village.')}
+function observe(){if(inside){toast(currentBuilding.kind==='mosque'?'Salle de prière : tapis, mihrab et minbar.':'Prenez le temps de visiter cette pièce.');return}const npc=residents.find(n=>Math.hypot(n.g.position.x-player.x,n.g.position.z-player.z)<3.2);const pet=animals.find(a=>Math.hypot(a.g.position.x-player.x,a.g.position.z-player.z)<3.2);toast(npc?'Habitant : « Merhaba ! Hoş geldiniz. »':pet?(pet.type==='cat'?'Un chat se promène près de vous.':pet.type==='dog'?'Un chien garde tranquillement la ruelle.':'Des poules picorent dans la poussière.'):'Le village vit au rythme de ses habitants. Explorez la place et les ruelles.')}
 renderer.domElement.addEventListener('click',()=>{if(!locked&&!paused)renderer.domElement.requestPointerLock?.()});
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer.domElement; if(!locked&&!paused){paused=true;$('#pause').classList.remove('hidden')}});
 document.addEventListener('mousemove',e=>{if(locked){yaw-=e.movementX*.0021;pitch=Math.max(-1.35,Math.min(1.35,pitch-e.movementY*.0018))}});
@@ -123,6 +163,6 @@ function update(dt){const f=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),r
  else{const b=nearBuilding();$('#hint').textContent=b?'E : ENTRER — '+b.name.toUpperCase():'CLIQUEZ POUR PRENDRE LE CONTRÔLE';$('#place').textContent=b?b.name.toUpperCase():(Math.hypot(player.x,player.z)<28?'MEYDAN':'CAMPAGNE')}
 }
 $('#resume').onclick=()=>{paused=false;$('#pause').classList.add('hidden');renderer.domElement.requestPointerLock?.()};
-const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(locked&&!paused)update(dt);renderer.render(scene,camera)}
+const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);const elapsed=clock.elapsedTime;updateLife(dt,elapsed);if(locked&&!paused)update(dt);renderer.render(scene,camera)}
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 $('#loading').classList.add('hidden');$('#hud').classList.remove('hidden');setTimeout(()=>toast('Bienvenue au village. Approchez une porte et appuyez sur E.'),900);animate();
