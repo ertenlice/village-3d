@@ -44,7 +44,7 @@ function civic(name,x,z,w,d,kind){
 function sign(text,x,y,z){const c=document.createElement('canvas');c.width=512;c.height=128;const q=c.getContext('2d');q.fillStyle='#28382c';q.fillRect(0,0,512,128);q.strokeStyle='#d5b36f';q.lineWidth=7;q.strokeRect(5,5,502,118);q.fillStyle='#f6ead1';q.font='bold 43px Arial';q.textAlign='center';q.textBaseline='middle';q.fillText(text,256,66);const t=new THREE.CanvasTexture(c);const o=mesh(scene,new THREE.PlaneGeometry(5,1.25),new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide}),x,y,z);return o}
 function furniture(g,x,y,z,w,h,d,material){return cube(g,x,y,z,w,h,d,material)}
 // Terrain, distant hills, paths, stream and village approach.
-mesh(scene,new THREE.PlaneGeometry(600,600),M.soil,0,-.12,0,1,1,1).rotation.x=-Math.PI/2;
+const terrain=mesh(scene,new THREE.PlaneGeometry(600,600),M.soil,0,-.12,0);terrain.rotation.x=-Math.PI/2;
 for(let i=0;i<34;i++){const h=mesh(scene,new THREE.SphereGeometry(1,16,10),i%3?M.soil:M.grass,(Math.random()-.5)*310,-3,(Math.random()-.5)*260-90,25+Math.random()*32,8+Math.random()*9,22+Math.random()*35);h.receiveShadow=true}
 road([[-105,65],[-72,47],[-43,30],[-25,12],[-12,0],[0,-5],[18,-9],[34,-25],[55,-48],[90,-80]],7);
 road([[-18,110],[-10,70],[-6,40],[-2,18],[0,0],[5,-28],[15,-70]],5);
@@ -109,7 +109,7 @@ camera.position.set(0,1.72,16);
 function toast(t){const el=$('#toast');el.textContent=t;el.style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.opacity=0,2500)}
 function nearBuilding(){let best=null,dist=1e9;for(const b of buildings){const d=Math.hypot(player.x-b.x,player.z-b.z);if(d<dist){dist=d;best=b}}return dist<7?best:null}
 function collides(x,z){if(inside)return Math.abs(x)>4.55||Math.abs(z)>4.05;return solids.some(s=>Math.abs(x-s.x)<s.hx+.38&&Math.abs(z-s.z)<s.hz+.38)}
-function enter(b){inside=true;currentBuilding=b;activeInterior=b.interior;b.group.visible=false;activeInterior.visible=true;solids.length=0;player.x=b.x;player.z=b.z;camera.position.set(b.x,1.72,b.z+2.7);yaw=Math.PI;pitch=0;$('#place').textContent=b.name.toUpperCase();$('#hint').textContent='E : SORTIR DU BÂTIMENT';toast('Vous entrez dans : '+b.name)}
+function enter(b){inside=true;currentBuilding=b;activeInterior=b.interior;b.group.visible=false;activeInterior.visible=true;solids.length=0;player.x=b.x;player.z=b.z;camera.position.set(b.x,1.72,b.z+2.7);yaw=0;pitch=0;$('#place').textContent=b.name.toUpperCase();$('#hint').textContent='E : SORTIR DU BÂTIMENT';toast('Vous entrez dans : '+b.name)}
 function leave(){activeInterior.visible=false;currentBuilding.group.visible=true;inside=false;solids.length=0;for(const b of buildings)collision(b.x,b.z,b.w*.53,b.d*.53);player.x=currentBuilding.x;player.z=currentBuilding.z+currentBuilding.d/2+3.5;camera.position.set(player.x,1.72,player.z);yaw=Math.PI;$('#hint').textContent='CLIQUEZ POUR PRENDRE LE CONTRÔLE';toast('Vous êtes de retour dans le village.')}
 function interact(){if(inside){leave();return}const b=nearBuilding();if(b)enter(b);else toast('Approchez-vous d’une porte pour entrer.')}
 function observe(){toast(inside?(currentBuilding.kind==='mosque'?'Salle de prière : tapis, mihrab et minbar.':'Prenez le temps de visiter cette pièce.'):'Explorez les ruelles, la place et les chemins du village.')}
