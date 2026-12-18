@@ -143,7 +143,8 @@ function updateLife(dt,time){
  scene.fog.color.copy(scene.background);
  scene.fog.near=daylight>0.15?95:35;scene.fog.far=daylight>0.15?330:190;
 }
-\n// First-person controller, collision and door interactions.
+
+// First-person controller, collision and door interactions.
 const player={x:0,z:16},keys={};let yaw=0,pitch=0,vy=0,onGround=true,locked=false,paused=false;
 camera.position.set(0,1.72,16);
 function toast(t){const el=$('#toast');el.textContent=t;el.style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.opacity=0,2500)}
