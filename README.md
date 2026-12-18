@@ -1,19 +1,23 @@
 # VILLAGE — Open World 3D
 
-Jeu d'exploration 3D à la première personne, inspiré de la photo de village fournie : maisons en pierre et toits en tuiles, ruelles, place, commerces, mosquée, arbres, rivière et collines.
+Exploration libre à la première personne d'un village anatolien inspiré de la photographie de référence.
 
-## Jouer
-Le jeu est publié avec GitHub Pages. Ouvrir le site, cliquer dans l'image pour capturer la souris.
-- **W A S D** : marcher
-- **SHIFT** : courir
-- **ESPACE** : sauter
-- **F** : observer le lieu proche
-- **ESC** : pause / libérer la souris
+## Fonctionnalités
+- Village 3D procédural : maisons en pierre, toits en tuiles, ruelles, place, fontaine, rivière, arbres, collines.
+- Bâtiments visitables : maisons traditionnelles, mosquée, muhtarlık, bakkal, pharmacie et çay ocağı.
+- Intérieurs meublés : salon traditionnel, tapis, meubles en bois, étagères de commerce, salle de prière avec tapis, mihrab, minbar, colonnes et lustre.
+- Interactions de porte avec la touche E.
 
-Three.js est chargé depuis jsDelivr : une connexion Internet est nécessaire.
+## Commandes
+- W A S D : marcher
+- Souris : regarder autour
+- SHIFT : courir
+- ESPACE : sauter
+- E : entrer / sortir d'un bâtiment
+- F : observer
+- ESC : pause / libérer la souris
 
-## Publication GitHub Pages
-Dans Settings → Pages, sélectionner Deploy from a branch, branche main, dossier /(root), puis Save. Le site sera disponible sur https://ertenlice.github.io/village-3d/.
+Cliquez dans le jeu pour capturer la souris. Three.js est chargé depuis jsDelivr, connexion Internet requise.
 
-## Développement
-Le monde est généré dans src/game.js avec Three.js. Les styles HUD sont dans style.css.
+## Publication
+GitHub Pages : Settings → Pages → Deploy from a branch → main → /(root).
